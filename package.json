@@ -1,0 +1,20 @@
+{
+  "name": "melodyforge",
+  "version": "1.0.0",
+  "description": "MelodyForge — генератор мелодий и барабанных партий для битов прямо в браузере, с настоящим звуком гитары",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test",
+    "lint": "eslint .",
+    "fetch-samples": "node scripts/fetch-samples.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "globals": "^15.0.0"
+  }
+}

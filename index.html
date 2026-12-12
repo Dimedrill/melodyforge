@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0b14">
+<title>MelodyForge — генератор мелодий для битов</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span>MelodyForge</span> — мелодии для битов</h1>
+    <p>Выберите параметры или оставьте «Авто» — сайт сам подберёт всё, что вы не указали. Скачивайте результат в WAV, MP3 или MIDI.</p>
+  </header>
+
+  <section class="card warn" id="fileWarn" hidden>
+    <b>Страница открыта как файл.</b> Браузеры не запускают модули и не загружают сэмплы с <code>file://</code>.
+    Запустите в папке проекта <code>npm start</code> (или <code>python3 -m http.server 8080</code>) и откройте <code>http://localhost:8080</code>.
+  </section>
+
+  <nav class="tabs"><button class="tab on" id="tMel">Мелодия</button><button class="tab" id="tDrum">Барабаны</button></nav>
+
+  <div id="tabMel">
+  <section class="card" id="mcontrols">
+    <div class="grid">
+      <div><label for="genre">Жанр</label><select id="genre"></select></div>
+      <div><label for="mood">Настроение</label><select id="mood"></select></div>
+      <div class="wide"><label for="style">Стиль мелодии</label><select id="style"></select></div>
+      <div class="wide"><label for="inst">Инструмент</label><select id="inst"></select></div>
+      <div><label for="root">Тональность</label><select id="root"></select></div>
+      <div><label for="scale">Лад</label><select id="scale"></select></div>
+      <div><label for="bpm">BPM (темп)</label><input id="bpm" type="number" inputmode="numeric" min="50" max="220" step="1" placeholder="Авто"></div>
+      <div><label for="bars">Длина</label><select id="bars"><option value="">Авто</option><option value="4">4 такта</option><option value="8">8 тактов</option></select></div>
+    </div>
+    <div class="row">
+      <button class="primary" id="gen">Сгенерировать мелодию</button>
+      <button id="again" disabled title="Новая мелодия с теми же параметрами, что показаны в результате">Ещё вариант</button>
+      <button class="ghost" id="reset">Сбросить всё на «Авто»</button>
+    </div>
+    <div id="status"></div>
+  </section>
+
+  <section class="card" id="result" hidden>
+    <div class="chips" id="chips"></div>
+    <div id="chords"></div>
+    <canvas id="roll"></canvas>
+    <div class="legend"><span style="background:#a78bfa;margin-left:0"></span>мелодия<span style="background:#38bdf8"></span>аккорды</div>
+    <div class="row">
+      <button id="play">▶ Играть</button>
+      <button id="dlWav">Скачать WAV</button>
+      <button id="dlMp3">Скачать MP3</button>
+      <button id="dlMid">Скачать MIDI</button>
+    </div>
+    <p class="fl"><b>FL Studio:</b> перетащите .mid файл прямо на канал в Channel rack или откройте Piano roll → меню ▸ File ▸ Import MIDI file. WAV и MP3 зациклены ровно по тактам — их можно сразу кидать в плейлист, выставив темп проекта, указанный выше.</p>
+  </section>
+
+  </div>
+
+  <div id="tabDrum" hidden>
+  <section class="card" id="dcontrols">
+    <div class="grid">
+      <div><label for="dgenre">Жанр</label><select id="dgenre"></select></div>
+      <div><label for="dlevel">Сложность</label><select id="dlevel"></select></div>
+      <div><label for="dbpm">BPM (темп)</label><input id="dbpm" type="number" inputmode="numeric" min="50" max="220" step="1" placeholder="Авто"></div>
+      <div><label for="dbars">Длина</label><select id="dbars"><option value="">Авто</option><option value="4">4 такта</option><option value="8">8 тактов</option></select></div>
+    </div>
+    <p class="hint">Если мелодия уже сгенерирована, «Авто» подстроит жанр, темп и длину барабанов под неё — тогда их можно слушать вместе.</p>
+    <div class="row">
+      <button class="primary" id="dgen">Сгенерировать барабаны</button>
+      <button id="dagain" disabled title="Новая партия с теми же параметрами, что показаны в результате">Ещё вариант</button>
+    </div>
+    <div id="dstatus"></div>
+  </section>
+
+  <section class="card" id="dresult" hidden>
+    <div class="chips" id="dchips"></div>
+    <canvas id="droll"></canvas>
+    <div class="row">
+      <button id="dplay">▶ Играть</button>
+      <button id="bplay" disabled>▶ Вместе с мелодией</button>
+      <button id="ddlWav">Скачать WAV</button>
+      <button id="ddlMp3">Скачать MP3</button>
+      <button id="ddlMid">Скачать MIDI</button>
+    </div>
+    <p class="hint" id="bhint"></p>
+    <p class="fl"><b>FL Studio:</b> MIDI записан в стандартной раскладке General MIDI (kick 36, rim 37, snare 38, clap 39, hi-hat 42, floor tom 43, open hat 46, mid tom 47, crash 49, high tom 50, cowbell 56) — перетащите .mid на FPC или импортируйте в Piano roll нужного канала. WAV и MP3 зациклены ровно по тактам.</p>
+  </section>
+  </div>
+
+  <footer>Мелодии генерируются прямо в вашем браузере — каждая уникальна, используйте свободно. Звук гитар — сэмплы <a href="https://github.com/gleitz/midi-js-soundfonts" target="_blank" rel="noopener">FluidR3_GM</a> (CC BY 3.0).</footer>
+</div>
+
+<script>if(location.protocol==='file:')document.getElementById('fileWarn').hidden=false;</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
